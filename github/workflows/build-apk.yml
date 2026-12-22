@@ -1,0 +1,71 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v6
+
+      - name: Descomprimir el proyecto (si se subió en zip)
+        run: |
+          if [ -f rama-a-rama.zip ]; then
+            unzip -oq rama-a-rama.zip -d /tmp/proyecto
+            cp -r /tmp/proyecto/rama-a-rama/. .
+          fi
+          ls -la
+
+      - name: Preparar Node 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Preparar Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Crear el proyecto Android
+        run: npx cap add android
+
+      - name: Icono y pantalla de inicio
+        continue-on-error: true
+        run: npx --yes @capacitor/assets@4.0.0 generate --android
+
+      - name: Pantalla siempre en horizontal
+        run: sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Copiar el juego a Android
+        run: npx cap sync android
+
+      - name: Usar siempre la misma firma
+        run: |
+          mkdir -p ~/.android
+          cp keystore/debug.keystore ~/.android/debug.keystore
+
+      - name: Compilar la APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Ponerle nombre
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk rama-a-rama.apk
+
+      - name: Guardar la APK para descargar
+        uses: actions/upload-artifact@v6
+        with:
+          name: rama-a-rama-apk
+          path: rama-a-rama.apk
