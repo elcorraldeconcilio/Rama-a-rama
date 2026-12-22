@@ -18,12 +18,78 @@ jobs:
             unzip -oq rama-a-rama.zip -d /tmp/proyecto
             cp -r /tmp/proyecto/rama-a-rama/. .
           fi
-          ls -la
+
+      - name: Ordenar los archivos sueltos en sus carpetas
+        env:
+          KEYSTORE_B64: |
+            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
+        run: |
+          mkdir -p www/fonts assets keystore
+          if [ -f index.html ]; then mv index.html www/index.html; fi
+          for f in icon-only.png icon-foreground.png icon-background.png splash.png splash-dark.png; do
+            if [ -f "$f" ]; then mv "$f" assets/; fi
+          done
+          if [ ! -f keystore/debug.keystore ]; then echo "$KEYSTORE_B64" | base64 -d > keystore/debug.keystore; fi
+          ls -R www assets keystore
 
       - name: Preparar Node 24
         uses: actions/setup-node@v6
         with:
           node-version: 24
+
+      - name: Fuentes del juego (para jugar sin internet)
+        run: |
+          cd /tmp
+          npm pack @fontsource/lilita-one@5.3.1 @fontsource/nunito@5.3.1
+          tar xzf fontsource-lilita-one-5.3.1.tgz && cp package/files/lilita-one-latin-400-normal.woff2 $GITHUB_WORKSPACE/www/fonts/ && rm -rf package
+          tar xzf fontsource-nunito-5.3.1.tgz && for w in 600 800 900; do cp package/files/nunito-latin-$w-normal.woff2 $GITHUB_WORKSPACE/www/fonts/; done
+          ls $GITHUB_WORKSPACE/www/fonts
 
       - name: Preparar Java 21
         uses: actions/setup-java@v5
